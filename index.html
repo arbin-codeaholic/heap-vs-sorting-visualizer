@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Heap vs Sorting - Advanced Interactive Visualizer</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: #1f2937;
+      }
+
+      .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.8em;
+        margin-bottom: 10px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.95;
+      }
+
+      .controls-section {
+        padding: 30px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f0f4f8 100%);
+        border-bottom: 2px solid #e5e7eb;
+      }
+
+      .control-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 25px;
+      }
+
+      .control-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .control-item label {
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #1f2937;
+        font-size: 0.95em;
+      }
+
+      .input-with-value {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .input-with-value input[type="range"] {
+        flex: 1;
+        height: 8px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        outline: none;
+        -webkit-appearance: none;
+      }
+
+      .input-with-value input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: white;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+        border: 3px solid #667eea;
+        transition: all 0.2s ease;
+      }
+
+      .input-with-value input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 6px 16px rgba(102, 126, 234, 0.6);
+      }
+
+      .input-with-value input[type="range"]::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: white;
+        cursor: pointer;
+        border: 3px solid #667eea;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+      }
+
+      .value-display {
+        min-width: 60px;
+        text-align: right;
+        font-weight: 800;
+        color: #667eea;
+        font-size: 1.2em;
+        background: white;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 2px solid #667eea;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 15px;
+      }
+
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 0.95em;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(102, 126, 234, 0.5);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-secondary {
+        background: #e5e7eb;
+        color: #374151;
+      }
+
+      .btn-secondary:hover {
+        background: #d1d5db;
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        background: white;
+        border-bottom: 3px solid #e5e7eb;
+      }
+
+      .tab {
+        padding: 18px 20px;
+        cursor: pointer;
+        font-weight: 700;
+        border: none;
+        background: white;
+        color: #6b7280;
+        transition: all 0.3s ease;
+        text-align: center;
+        font-size: 0.95em;
+      }
+
+      .tab:hover {
+        background: #f8fafc;
+      }
+
+      .tab.active {
+        color: #667eea;
+        border-bottom: 4px solid #667eea;
+        background: #f8fafc;
+      }
+
+      .content-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 20px;
+        padding: 30px;
+        min-height: 600px;
+      }
+
+      .main-content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .content-section {
+        display: none;
+      }
+
+      .content-section.active {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .visualization {
+        background: linear-gradient(135deg, #f8fafc 0%, #f0f4f8 100%);
+        border-radius: 15px;
+        padding: 25px;
+        border: 2px solid #e5e7eb;
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .array-display {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 20px 0;
+        justify-content: center;
+        align-items: flex-end;
+        min-height: 180px;
+        max-height: 200px;
+      }
+
+      .array-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+      }
+
+      .bar {
+        width: 30px;
+        background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        border-radius: 6px 6px 0 0;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        min-height: 20px;
+      }
+
+      .bar.compared {
+        background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+        box-shadow: 0 0 20px rgba(245, 158, 11, 0.6);
+      }
+
+      .bar.swapping {
+        background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+        box-shadow: 0 0 25px rgba(239, 68, 68, 0.8);
+        animation: pulse 0.4s ease-in-out;
+      }
+
+      .bar.heap {
+        background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      }
+
+      .bar.sorted {
+        background: linear-gradient(180deg, #06b6d4 0%, #0891b2 100%);
+        box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .bar-label {
+        font-size: 0.75em;
+        font-weight: 700;
+        color: #6b7280;
+        min-width: 30px;
+        text-align: center;
+      }
+
+      .step-indicator {
+        background: linear-gradient(135deg, #eef2ff 0%, #f0f4f8 100%);
+        border-left: 5px solid #667eea;
+        padding: 18px;
+        border-radius: 10px;
+        color: #1f2937;
+        font-weight: 600;
+        line-height: 1.6;
+      }
+
+      .step-counter {
+        display: inline-block;
+        background: #667eea;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+        margin-right: 8px;
+      }
+
+      .stats-panel {
+        background: white;
+        border: 2px solid #e5e7eb;
+        border-radius: 15px;
+        padding: 20px;
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+      }
+
+      .stats-panel h3 {
+        color: #1f2937;
+        margin-bottom: 15px;
+        font-size: 1.1em;
+        text-align: center;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #e5e7eb;
+      }
+
+      .stat-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.9em;
+      }
+
+      .stat-item:last-child {
+        border-bottom: none;
+      }
+
+      .stat-label {
+        color: #6b7280;
+        font-weight: 600;
+      }
+
+      .stat-value {
+        color: #667eea;
+        font-weight: 800;
+        font-family: "Courier New", monospace;
+      }
+
+      .controls-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 2px solid #e5e7eb;
+      }
+
+      .explanation-box {
+        background: #eef2ff;
+        border-left: 5px solid #667eea;
+        padding: 16px;
+        border-radius: 10px;
+        color: #374151;
+        line-height: 1.6;
+        font-size: 0.95em;
+      }
+
+      .explanation-box strong {
+        color: #667eea;
+      }
+
+      .comparison-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .comparison-card {
+        background: white;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .comparison-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .comparison-card h4 {
+        color: #667eea;
+        margin-bottom: 10px;
+        font-size: 0.95em;
+      }
+
+      .comparison-value {
+        font-size: 1.3em;
+        font-weight: 800;
+        color: #1f2937;
+        font-family: "Courier New", monospace;
+      }
+
+      .winner-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.9em;
+        margin-top: 10px;
+      }
+
+      .insight-box {
+        background: #fef3c7;
+        border-left: 5px solid #f59e0b;
+        padding: 16px;
+        border-radius: 10px;
+        color: #92400e;
+        margin-top: 15px;
+      }
+
+      .hint-box {
+        background: #ecfdf5;
+        border: 2px dashed #10b981;
+        padding: 12px;
+        border-radius: 8px;
+        color: #047857;
+        font-size: 0.9em;
+        margin-top: 10px;
+      }
+
+      .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .comparison-table th {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        text-align: left;
+        font-weight: 700;
+      }
+
+      .comparison-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .comparison-table tr:hover {
+        background: #f8fafc;
+      }
+
+      .legend {
+        display: flex;
+        gap: 20px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+        font-size: 0.85em;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .legend-box {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+      }
+
+      .legend-box.normal {
+        background: #667eea;
+      }
+
+      .legend-box.compared {
+        background: #f59e0b;
+      }
+
+      .legend-box.swapping {
+        background: #ef4444;
+      }
+
+      .legend-box.sorted {
+        background: #06b6d4;
+      }
+
+      @media (max-width: 1200px) {
+        .content-wrapper {
+          grid-template-columns: 1fr;
+        }
+
+        .stats-panel {
+          position: static;
+        }
+
+        .tabs {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>⚡ Heap vs Sorting: Step-by-Step Visualizer</h1>
+        <p>Watch every comparison, every swap, every operation in real-time</p>
+      </div>
+
+      <div class="controls-section">
+        <h3 style="margin-bottom: 20px; color: #1f2937">
+          ⚙️ Customize Your Scenario
+        </h3>
+
+        <div class="control-grid">
+          <div class="control-item">
+            <label for="arraySize">Array Size (n)</label>
+            <div class="input-with-value">
+              <input
+                type="range"
+                id="arraySize"
+                min="10"
+                max="50"
+                value="20"
+                step="5"
+              />
+              <span class="value-display" id="arraySizeValue">20</span>
+            </div>
+          </div>
+
+          <div class="control-item">
+            <label for="kValue">Top K Elements</label>
+            <div class="input-with-value">
+              <input
+                type="range"
+                id="kValue"
+                min="1"
+                max="20"
+                value="5"
+                step="1"
+              />
+              <span class="value-display" id="kValueValue">5</span>
+            </div>
+          </div>
+
+          <div class="control-item">
+            <label for="speed">Animation Speed</label>
+            <div class="input-with-value">
+              <input
+                type="range"
+                id="speed"
+                min="0.3"
+                max="2"
+                value="1"
+                step="0.1"
+              />
+              <span class="value-display" id="speedValue">1x</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button class="btn btn-primary" onclick="startSimulation()">
+            ▶️ Start Simulation
+          </button>
+          <button class="btn btn-secondary" onclick="resetAll()">
+            🔄 Reset All
+          </button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('sorting', event)">
+          🔀 Sorting O(n log n)
+        </button>
+        <button class="tab" onclick="switchTab('heap', event)">
+          ⚡ Min Heap O(n log k)
+        </button>
+        <button class="tab" onclick="switchTab('comparison', event)">
+          🏆 Comparison
+        </button>
+      </div>
+
+      <div class="content-wrapper">
+        <div class="main-content">
+          <!-- SORTING TAB -->
+          <div id="sorting" class="content-section active">
+            <div class="step-indicator">
+              <span class="step-counter" id="sortingStep">Ready</span>
+              <span id="sortingMsg"
+                >Click "Start Simulation" to begin sorting visualization</span
+              >
+            </div>
+
+            <div class="visualization">
+              <h4
+                style="text-align: center; color: #667eea; margin-bottom: 15px"
+              >
+                Sorting Array (Descending Order)
+              </h4>
+              <div class="array-display" id="sortingArray"></div>
+              <div class="legend">
+                <div class="legend-item">
+                  <div class="legend-box normal"></div>
+                  <span>Normal</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-box compared"></div>
+                  <span>Comparing</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-box swapping"></div>
+                  <span>Swapping</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-box sorted"></div>
+                  <span>Sorted</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="explanation-box">
+              <strong>How Sorting Works:</strong><br />
+              1. Compare adjacent elements<br />
+              2. Swap if left > right (descending order)<br />
+              3. Repeat until entire array is sorted<br />
+              4. Extract first k elements<br /><br />
+              <strong>Problem:</strong> You sort ALL n elements even if you only
+              need k!
+            </div>
+          </div>
+
+          <!-- HEAP TAB -->
+          <div id="heap" class="content-section">
+            <div class="step-indicator">
+              <span class="step-counter" id="heapStep">Ready</span>
+              <span id="heapMsg"
+                >Click "Start Simulation" to begin heap visualization</span
+              >
+            </div>
+
+            <div class="visualization">
+              <h4
+                style="text-align: center; color: #10b981; margin-bottom: 15px"
+              >
+                Min Heap (Only k Elements in Memory)
+              </h4>
+              <div class="array-display" id="heapArray"></div>
+              <div class="legend">
+                <div class="legend-item">
+                  <div class="legend-box normal"></div>
+                  <span>Being Processed</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-box heap"></div>
+                  <span>In Heap</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-box sorted"></div>
+                  <span>Final Result</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="explanation-box">
+              <strong>How Min Heap Works:</strong><br />
+              1. Insert first k elements into min heap<br />
+              2. For each remaining element:<br />
+              &nbsp;&nbsp;&nbsp;&nbsp;If element > heap.min() → remove min,
+              insert new<br />
+              3. After processing all n, extract k elements<br /><br />
+              <strong>Benefit:</strong> Only maintain k elements in memory!
+            </div>
+          </div>
+
+          <!-- COMPARISON TAB -->
+          <div id="comparison" class="content-section">
+            <div class="step-indicator">✅ Simulation Comparison Ready</div>
+
+            <table class="comparison-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Sorting</th>
+                  <th>Min Heap</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Time</strong></td>
+                  <td>O(n log n)</td>
+                  <td>O(n log k)</td>
+                </tr>
+                <tr>
+                  <td><strong>Space</strong></td>
+                  <td>O(1) or O(n)</td>
+                  <td>O(k)</td>
+                </tr>
+                <tr>
+                  <td><strong>Sorted Output?</strong></td>
+                  <td>✅ Yes</td>
+                  <td>❌ No</td>
+                </tr>
+                <tr>
+                  <td><strong>Best For</strong></td>
+                  <td>Need sorted</td>
+                  <td>k << n</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="comparison-grid" id="finalComparison"></div>
+
+            <div class="insight-box">
+              <strong>💡 Key Insight:</strong> For n=<span id="finalN">20</span
+              >, k=<span id="finalK">5</span>, Min Heap is
+              <strong id="speedupText">2x</strong> faster!
+            </div>
+          </div>
+        </div>
+
+        <!-- STATS PANEL -->
+        <div class="stats-panel">
+          <h3 id="statsTitle">📊 Sorting Stats</h3>
+
+          <div class="stat-item">
+            <span class="stat-label">Comparisons:</span>
+            <span class="stat-value" id="statComparisons">0</span>
+          </div>
+
+          <div class="stat-item">
+            <span class="stat-label">Swaps:</span>
+            <span class="stat-value" id="statSwaps">0</span>
+          </div>
+
+          <div class="stat-item">
+            <span class="stat-label">Operations:</span>
+            <span class="stat-value" id="statOps">0</span>
+          </div>
+
+          <div class="stat-item">
+            <span class="stat-label">Progress:</span>
+            <span class="stat-value" id="statTime">0%</span>
+          </div>
+
+          <div class="stat-item">
+            <span class="stat-label">Memory (Items):</span>
+            <span class="stat-value" id="statMemory">0</span>
+          </div>
+
+          <div class="hint-box">
+            <strong>💭 Tip:</strong>
+            <span id="observation">Watch stats update in real-time</span>
+          </div>
+
+          <div class="controls-row">
+            <button
+              class="btn btn-primary"
+              style="flex: 1"
+              id="playBtn"
+              onclick="togglePause()"
+            >
+              ⏸️ Pause
+            </button>
+            <button
+              class="btn btn-secondary"
+              onclick="skipToEnd()"
+              title="Skip to end"
+            >
+              ⏭️
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ===== STATE MANAGEMENT =====
+      let state = {
+        currentTab: "sorting",
+        isRunning: false,
+        isPaused: false,
+        arraySize: 20,
+        kValue: 5,
+        speed: 1,
+        array: [],
+        sortingStats: { comparisons: 0, swaps: 0, ops: 0 },
+        heapStats: { operations: 0, insertions: 0, extractions: 0 },
+        heap: [],
+      };
+
+      // ===== EVENT LISTENERS =====
+      document.getElementById("arraySize").addEventListener("input", (e) => {
+        state.arraySize = parseInt(e.target.value);
+        state.kValue = Math.min(state.kValue, state.arraySize);
+        document.getElementById("kValueValue").textContent = Math.min(
+          parseInt(document.getElementById("kValue").value),
+          state.arraySize,
+        );
+        document.getElementById("arraySizeValue").textContent = state.arraySize;
+      });
+
+      document.getElementById("kValue").addEventListener("input", (e) => {
+        state.kValue = Math.min(parseInt(e.target.value), state.arraySize);
+        document.getElementById("kValueValue").textContent = state.kValue;
+      });
+
+      document.getElementById("speed").addEventListener("input", (e) => {
+        state.speed = parseFloat(e.target.value);
+        document.getElementById("speedValue").textContent =
+          state.speed.toFixed(1) + "x";
+      });
+
+      // ===== TAB SWITCHING =====
+      function switchTab(tabName, event) {
+        document
+          .querySelectorAll(".content-section")
+          .forEach((el) => el.classList.remove("active"));
+        document
+          .querySelectorAll(".tab")
+          .forEach((el) => el.classList.remove("active"));
+
+        document.getElementById(tabName).classList.add("active");
+        event.target.classList.add("active");
+        state.currentTab = tabName;
+
+        if (tabName === "comparison") {
+          updateComparison();
+        }
+      }
+
+      // ===== MAIN SIMULATION =====
+      async function startSimulation() {
+        if (state.isRunning) return;
+
+        state.isRunning = true;
+        state.isPaused = false;
+        document.getElementById("playBtn").textContent = "⏸️ Pause";
+
+        state.array = generateRandomArray(state.arraySize);
+
+        if (state.currentTab === "sorting") {
+          await runSortingSimulation();
+        } else if (state.currentTab === "heap") {
+          await runHeapSimulation();
+        }
+
+        state.isRunning = false;
+        document.getElementById("playBtn").textContent = "▶️ Play";
+      }
+
+      // ===== SORTING SIMULATION =====
+      async function runSortingSimulation() {
+        state.sortingStats = { comparisons: 0, swaps: 0, ops: 0 };
+        const arr = [...state.array];
+        const container = document.getElementById("sortingArray");
+
+        document.getElementById("sortingMsg").textContent =
+          "Step 1: Initializing array...";
+        displayArray(arr, container);
+        await sleep(500 / state.speed);
+
+        for (let i = 0; i < arr.length; i++) {
+          if (state.isPaused) await waitForResume();
+
+          for (let j = 0; j < arr.length - i - 1; j++) {
+            if (state.isPaused) await waitForResume();
+
+            state.sortingStats.comparisons++;
+            state.sortingStats.ops++;
+            updateStats();
+
+            document.getElementById("sortingMsg").textContent =
+              `Comparing ${arr[j]} and ${arr[j + 1]}... (${arr[j]} > ${arr[j + 1]}? ${arr[j] > arr[j + 1] ? "YES → SWAP" : "NO"})`;
+
+            highlightComparison(arr, container, j, j + 1);
+            await sleep(300 / state.speed);
+
+            if (arr[j] > arr[j + 1]) {
+              state.sortingStats.swaps++;
+              state.sortingStats.ops++;
+
+              document.getElementById("sortingMsg").textContent =
+                `🔄 Swapping ${arr[j]} ↔ ${arr[j + 1]}...`;
+
+              highlightSwap(arr, container, j, j + 1);
+              await sleep(400 / state.speed);
+
+              [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+            }
+
+            displayArray(arr, container);
+            updateStats();
+          }
+
+          displayArray(arr, container, { sortedUntil: arr.length - i - 1 });
+          document.getElementById("sortingMsg").textContent =
+            `✅ Pass ${i + 1} complete! Largest element ${arr[arr.length - i - 1]} is in final position.`;
+
+          await sleep(200 / state.speed);
+        }
+
+        document.getElementById("sortingMsg").textContent =
+          `🎯 Sorting complete! Top ${state.kValue} elements: [${arr.slice(0, state.kValue).join(", ")}]`;
+
+        displayArray(arr, container, { topK: state.kValue });
+        await sleep(500 / state.speed);
+      }
+
+      // ===== HEAP SIMULATION =====
+      async function runHeapSimulation() {
+        state.heapStats = { operations: 0, insertions: 0, extractions: 0 };
+        state.heap = [];
+        const container = document.getElementById("heapArray");
+
+        document.getElementById("heapMsg").textContent =
+          `Step 1: Building min heap with first ${state.kValue} elements...`;
+
+        for (let i = 0; i < state.kValue; i++) {
+          if (state.isPaused) await waitForResume();
+
+          state.heap.push(state.array[i]);
+          state.heap.sort((a, b) => a - b);
+          state.heapStats.insertions++;
+          state.heapStats.operations++;
+
+          document.getElementById("heapMsg").textContent =
+            `Inserting ${state.array[i]} into heap. Heap: [${state.heap.join(", ")}]`;
+
+          displayHeapArray(state.heap, container);
+          updateStats();
+          await sleep(200 / state.speed);
+        }
+
+        document.getElementById("heapMsg").textContent =
+          `Step 2: Processing remaining ${state.array.length - state.kValue} elements...`;
+        await sleep(300 / state.speed);
+
+        for (let i = state.kValue; i < state.array.length; i++) {
+          if (state.isPaused) await waitForResume();
+
+          const current = state.array[i];
+          state.heapStats.operations++;
+
+          if (current > state.heap[0]) {
+            document.getElementById("heapMsg").textContent =
+              `Element ${current} > heap.min(${state.heap[0]}). Removing min, inserting ${current}...`;
+
+            state.heap[0] = current;
+            state.heap.sort((a, b) => a - b);
+            state.heapStats.extractions++;
+            state.heapStats.insertions++;
+
+            displayHeapArray(state.heap, container);
+            updateStats();
+            await sleep(250 / state.speed);
+          } else {
+            document.getElementById("heapMsg").textContent =
+              `Element ${current} < heap.min(${state.heap[0]}). Ignoring.`;
+            await sleep(150 / state.speed);
+          }
+        }
+
+        document.getElementById("heapMsg").textContent =
+          `✅ Complete! Top ${state.kValue} elements: [${state.heap.join(", ")}]`;
+
+        displayHeapArray(state.heap, container, true);
+        await sleep(500 / state.speed);
+      }
+
+      // ===== VISUALIZATION HELPERS =====
+      function generateRandomArray(size) {
+        return Array.from(
+          { length: size },
+          () => Math.floor(Math.random() * 100) + 1,
+        );
+      }
+
+      function displayArray(arr, container, options = {}) {
+        container.innerHTML = arr
+          .map((val, idx) => {
+            let className = "bar normal";
+
+            if (options && options.topK && idx < options.topK) {
+              className = "bar sorted";
+            } else if (
+              options &&
+              options.sortedUntil !== undefined &&
+              idx > options.sortedUntil
+            ) {
+              className = "bar sorted";
+            }
+
+            const height = (val / 100) * 150;
+            return `
+                    <div class="array-bar">
+                        <div class="${className}" style="height: ${height}px;"></div>
+                        <div class="bar-label">${val}</div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      function displayHeapArray(heap, container, final = false) {
+        container.innerHTML = heap
+          .map((val) => {
+            const className = final ? "bar sorted" : "bar heap";
+            const height = (val / 100) * 150;
+            return `
+                    <div class="array-bar">
+                        <div class="${className}" style="height: ${height}px;"></div>
+                        <div class="bar-label">${val}</div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      function highlightComparison(arr, container, idx1, idx2) {
+        const bars = container.querySelectorAll(".bar");
+        if (bars.length > idx1 && bars.length > idx2) {
+          bars[idx1].classList.remove("normal");
+          bars[idx1].classList.add("compared");
+          bars[idx2].classList.remove("normal");
+          bars[idx2].classList.add("compared");
+        }
+      }
+
+      function highlightSwap(arr, container, idx1, idx2) {
+        const bars = container.querySelectorAll(".bar");
+        if (bars.length > idx1 && bars.length > idx2) {
+          bars[idx1].classList.remove("compared");
+          bars[idx1].classList.add("swapping");
+          bars[idx2].classList.remove("compared");
+          bars[idx2].classList.add("swapping");
+        }
+      }
+
+      // ===== STATS UPDATE =====
+      function updateStats() {
+        if (state.currentTab === "sorting") {
+          document.getElementById("statsTitle").textContent =
+            "📊 Sorting Stats";
+          document.getElementById("statComparisons").textContent =
+            state.sortingStats.comparisons;
+          document.getElementById("statSwaps").textContent =
+            state.sortingStats.swaps;
+          document.getElementById("statOps").textContent =
+            state.sortingStats.ops;
+          document.getElementById("statMemory").textContent = state.arraySize;
+
+          const estimatedOps = state.arraySize * Math.log2(state.arraySize);
+          document.getElementById("statTime").textContent =
+            `${((state.sortingStats.ops / estimatedOps) * 100).toFixed(0)}%`;
+        } else if (state.currentTab === "heap") {
+          document.getElementById("statsTitle").textContent = "📊 Heap Stats";
+          document.getElementById("statComparisons").textContent =
+            state.heapStats.insertions + state.heapStats.extractions;
+          document.getElementById("statSwaps").textContent =
+            state.heapStats.extractions;
+          document.getElementById("statOps").textContent =
+            state.heapStats.operations;
+          document.getElementById("statMemory").textContent = state.heap.length;
+        }
+      }
+
+      // ===== COMPARISON =====
+      function updateComparison() {
+        const sortOps = state.arraySize * Math.log2(state.arraySize);
+        const heapOps = state.arraySize * Math.log2(Math.max(state.kValue, 1));
+        const speedup = (sortOps / heapOps).toFixed(2);
+
+        document.getElementById("finalN").textContent = state.arraySize;
+        document.getElementById("finalK").textContent = state.kValue;
+        document.getElementById("speedupText").textContent = speedup + "x";
+
+        const html = `
+                <div class="comparison-card">
+                    <h4>Sorting</h4>
+                    <div class="comparison-value">${Math.round(sortOps).toLocaleString()}</div>
+                    <p style="font-size: 0.85em; color: #6b7280; margin-top: 8px;">Operations</p>
+                </div>
+                <div class="comparison-card">
+                    <h4>Min Heap</h4>
+                    <div class="comparison-value">${Math.round(heapOps).toLocaleString()}</div>
+                    <p style="font-size: 0.85em; color: #6b7280; margin-top: 8px;">Operations</p>
+                </div>
+                <div class="comparison-card">
+                    <h4>Speedup</h4>
+                    <div class="comparison-value" style="color: #10b981;">${speedup}x</div>
+                    <p style="font-size: 0.85em; color: #6b7280; margin-top: 8px;">Faster</p>
+                    ${speedup > 1.5 ? '<div class="winner-badge">🏆 Heap Wins!</div>' : ""}
+                </div>
+            `;
+
+        document.getElementById("finalComparison").innerHTML = html;
+      }
+
+      // ===== UTILITY FUNCTIONS =====
+      function togglePause() {
+        state.isPaused = !state.isPaused;
+        document.getElementById("playBtn").textContent = state.isPaused
+          ? "▶️ Resume"
+          : "⏸️ Pause";
+      }
+
+      async function waitForResume() {
+        while (state.isPaused) {
+          await sleep(100);
+        }
+      }
+
+      function skipToEnd() {
+        state.speed = 10;
+        state.isPaused = false;
+        document.getElementById("playBtn").textContent = "⏸️ Pause";
+      }
+
+      function resetAll() {
+        state.isRunning = false;
+        state.isPaused = false;
+        state.sortingStats = { comparisons: 0, swaps: 0, ops: 0 };
+        state.heapStats = { operations: 0, insertions: 0, extractions: 0 };
+        document.getElementById("sortingArray").innerHTML = "";
+        document.getElementById("heapArray").innerHTML = "";
+        document.getElementById("sortingMsg").textContent =
+          'Click "Start Simulation" to begin sorting visualization';
+        document.getElementById("heapMsg").textContent =
+          'Click "Start Simulation" to begin heap visualization';
+        document.getElementById("playBtn").textContent = "▶️ Play";
+        updateStats();
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      // Initialize
+      updateStats();
+      updateComparison();
+    </script>
+  </body>
+</html>
